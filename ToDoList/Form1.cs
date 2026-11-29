@@ -40,7 +40,7 @@ namespace ToDoList   // Form1.Designer.cs의 namespace와 똑같아야 함
         {
             // --- 창(Form) 설정 ---
             this.Text = "TODO LIST";                              // 창 제목
-            this.ClientSize = new Size(530, 470);                 // 창 안쪽 크기 (가로 530, 세로 470)
+            this.ClientSize = new Size(580, 440);                 // 창 안쪽 크기 (가로 580, 세로 440)
             this.Font = new Font("맑은 고딕", 10);                 // 기본 글꼴
             this.FormBorderStyle = FormBorderStyle.FixedSingle;   // 창 크기 조절 못하게
             this.MaximizeBox = false;                             // 최대화 버튼 끄기
@@ -48,57 +48,58 @@ namespace ToDoList   // Form1.Designer.cs의 namespace와 똑같아야 함
 
             // --- 입력칸 ---
             txtTodo.Location = new Point(12, 15);   // 왼쪽에서 12, 위에서 15 위치
-            txtTodo.Size = new Size(420, 27);
+            txtTodo.Size = new Size(410, 27);
             txtTodo.KeyDown += TxtTodo_KeyDown;     // 키를 누르면 TxtTodo_KeyDown 실행
             this.Controls.Add(txtTodo);             // 창에 붙이기 (이걸 해야 화면에 보임)
 
             // --- [추가] 버튼 ---
             btnAdd.Text = "추가";
-            btnAdd.Location = new Point(440, 14);
-            btnAdd.Size = new Size(78, 29);
+            btnAdd.Location = new Point(432, 13);    // 오른쪽 버튼들과 같은 세로줄에 맞춤
+            btnAdd.Size = new Size(136, 30);
             btnAdd.Click += BtnAdd_Click;           // 클릭하면 BtnAdd_Click 실행
             this.Controls.Add(btnAdd);
 
             // --- 할 일 목록 ---
             lstTodo.Location = new Point(12, 55);
-            lstTodo.Size = new Size(506, 320);
+            lstTodo.Size = new Size(410, 340);
             lstTodo.CheckOnClick = true;            // 한 번 클릭으로 체크되게
             lstTodo.ItemCheck += LstTodo_ItemCheck; // 체크 상태가 바뀌면 실행
             this.Controls.Add(lstTodo);
 
-            // --- 아래쪽 버튼 5개 ---
-            // 버튼 하나 너비 96, 간격 6 → x 위치가 12, 114, 216, 318, 420
-            MakeButton(btnDeleteSelected, "선택 지우기", 12);
+            // --- 오른쪽 버튼 5개 (위에서 아래로) ---
+            // 버튼 하나 높이 40, 간격 10 → y 위치가 55, 105, 155, 205, 255
+            MakeButton(btnDeleteSelected, "선택 지우기", 55);
             btnDeleteSelected.Click += BtnDeleteSelected_Click;
 
-            MakeButton(btnDeleteDone, "완료 지우기", 114);
+            MakeButton(btnDeleteDone, "완료 지우기", 105);
             btnDeleteDone.Click += BtnDeleteDone_Click;
 
-            MakeButton(btnClearAll, "전체 지우기", 216);
+            MakeButton(btnClearAll, "전체 지우기", 155);
             btnClearAll.Click += BtnClearAll_Click;
 
-            MakeButton(btnUncheckAll, "모두 미완료로", 318);
+            MakeButton(btnUncheckAll, "모두 미완료로", 205);
             btnUncheckAll.Click += BtnUncheckAll_Click;
 
-            MakeButton(btnDeleteAll, "전체 삭제", 420);
+            MakeButton(btnDeleteAll, "전체 삭제", 255);
             btnDeleteAll.Click += BtnDeleteAll_Click;
             btnDeleteAll.ForeColor = Color.Red;     // 위험한 버튼이라 빨간 글씨
 
             // --- 개수 표시 라벨 ---
-            lblCount.Location = new Point(12, 432);
-            lblCount.Size = new Size(506, 25);
+            lblCount.Location = new Point(12, 405);   // 목록 바로 아래
+            lblCount.Size = new Size(556, 25);
             this.Controls.Add(lblCount);
 
             // --- 창이 닫힐 때 저장 ---
             this.FormClosing += Form1_FormClosing;
         }
 
-        // 아래쪽 버튼들은 모양이 같아서, 같은 코드를 5번 쓰지 않도록 메서드로 묶음
-        private void MakeButton(Button button, string text, int x)
+        // 오른쪽 버튼들은 모양이 같아서, 같은 코드를 5번 쓰지 않도록 메서드로 묶음
+        // x는 432로 고정하고, 위에서부터의 위치(y)만 받아서 세로로 쌓음
+        private void MakeButton(Button button, string text, int y)
         {
             button.Text = text;
-            button.Location = new Point(x, 385);
-            button.Size = new Size(98, 34);
+            button.Location = new Point(432, y);
+            button.Size = new Size(136, 40);   // 너비 136: "모두 미완료로"도 잘리지 않는 크기
             this.Controls.Add(button);
         }
 
