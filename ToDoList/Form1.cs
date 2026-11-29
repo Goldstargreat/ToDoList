@@ -232,6 +232,15 @@ namespace ToDoList   // Form1.Designer.cs의 namespace와 똑같아야 함
             // ItemCheck는 체크가 "바뀌기 직전"에 실행됨
             // 그래서 지금 바로 세면 바뀌기 전 개수가 나옴
             // BeginInvoke: 체크가 실제로 바뀐 다음에 UpdateCount를 실행하도록 잠깐 미룸
+
+            // 창이 아직 화면에 만들어지기 전(생성자에서 LoadTodos로 불러올 때)에는
+            // BeginInvoke를 쓸 수 없어서 프로그램이 꺼짐 → 그때는 그냥 넘어감
+            // (생성자 마지막에 UpdateCount()를 따로 부르니까 개수는 정상 표시됨)
+            if (!this.IsHandleCreated)
+            {
+                return;
+            }
+
             this.BeginInvoke(new MethodInvoker(UpdateCount));
         }
 
