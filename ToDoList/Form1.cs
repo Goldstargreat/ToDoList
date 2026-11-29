@@ -60,7 +60,7 @@ namespace ToDoList   // Form1.Designer.cs의 namespace와 똑같아야 함
             lstTodo.Items.Add(text);   // 목록에 추가
             txtTodo.Clear();           // 입력칸 비우기
             txtTodo.Focus();           // 바로 다음 할 일을 쓸 수 있게 커서 이동
-            UpdateCount();
+            UpdateCount();             // 개수 다시 세기
         }
 
         // [추가] 버튼 클릭
