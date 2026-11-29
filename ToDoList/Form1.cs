@@ -39,6 +39,9 @@ namespace ToDoList   // Form1.Designer.cs의 namespace와 똑같아야 함
         private void SetupControls()
         {
             // --- 창(Form) 설정 ---
+            // 자동 크기 조절 끄기
+            // (켜져 있으면 아래에서 글꼴을 바꿀 때 창 크기만 커져서 아래/오른쪽에 빈 공간이 생김)
+            this.AutoScaleMode = AutoScaleMode.None;
             this.Text = "TODO LIST";                              // 창 제목
             this.ClientSize = new Size(580, 440);                 // 창 안쪽 크기 (가로 580, 세로 440)
             this.Font = new Font("맑은 고딕", 10);                 // 기본 글꼴
