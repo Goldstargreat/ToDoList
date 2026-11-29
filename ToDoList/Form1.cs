@@ -18,7 +18,7 @@ namespace ToDoList   // Form1.Designer.cs의 namespace와 똑같아야 함
         private Button btnDeleteSelected = new Button();        // [선택 지우기]
         private Button btnDeleteDone = new Button();            // [완료 지우기]
         private Button btnClearAll = new Button();              // [전체 지우기]
-        private Button btnUncheckAll = new Button();            // [모두 미완료로]
+        private Button btnUncheckAll = new Button();            // [전체 초기화]
         private Button btnDeleteAll = new Button();             // [전체 삭제]
 
         private Label lblCount = new Label();                   // "전체 n개 / 완료 n개" 표시
@@ -80,7 +80,7 @@ namespace ToDoList   // Form1.Designer.cs의 namespace와 똑같아야 함
             MakeButton(btnClearAll, "전체 지우기", 155);
             btnClearAll.Click += BtnClearAll_Click;
 
-            MakeButton(btnUncheckAll, "모두 미완료로", 205);
+            MakeButton(btnUncheckAll, "전체 초기화", 205);
             btnUncheckAll.Click += BtnUncheckAll_Click;
 
             MakeButton(btnDeleteAll, "전체 삭제", 255);
@@ -102,7 +102,7 @@ namespace ToDoList   // Form1.Designer.cs의 namespace와 똑같아야 함
         {
             button.Text = text;
             button.Location = new Point(432, y);
-            button.Size = new Size(136, 40);   // 너비 136: "모두 미완료로"도 잘리지 않는 크기
+            button.Size = new Size(136, 40);   // 너비 136: 글자가 잘리지 않는 크기
             this.Controls.Add(button);
         }
 
@@ -193,7 +193,7 @@ namespace ToDoList   // Form1.Designer.cs의 namespace와 똑같아야 함
             UpdateCount();
         }
 
-        // ===== 8. [모두 미완료로]: 모든 체크 해제 =====
+        // ===== 8. [전체 초기화]: 모든 체크 해제 =====
         private void BtnUncheckAll_Click(object sender, EventArgs e)
         {
             for (int i = 0; i < lstTodo.Items.Count; i++)
