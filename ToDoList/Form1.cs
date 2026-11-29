@@ -1,6 +1,5 @@
 ﻿// ===== 사용할 기능(라이브러리) 불러오기 =====
 using System;                  // 기본 기능 (string, int 등)
-using System.Drawing;          // 위치(Point), 크기(Size), 글꼴(Font)
 using System.IO;               // 파일 읽기/쓰기 (File, Path)
 using System.Runtime.InteropServices;   // 윈도우 기본 기능(DllImport) 사용 - 힌트 문구용
 using System.Windows.Forms;    // 윈폼 화면 부품 (Form, Button, TextBox 등)
@@ -8,22 +7,11 @@ using System.Windows.Forms;    // 윈폼 화면 부품 (Form, Button, TextBox �
 namespace ToDoList   // Form1.Designer.cs의 namespace와 똑같아야 함
 {
     // partial: Form1 클래스가 이 파일 + Form1.Designer.cs 두 파일로 나뉘어 있다는 뜻
+    //   - Form1.Designer.cs : 화면 부품(버튼, 목록 등) 배치 → 디자이너가 자동으로 써 주는 코드
+    //   - Form1.cs (이 파일) : 버튼을 눌렀을 때 하는 일 → 우리가 직접 쓰는 코드
     // : Form  → Form(윈도우 창) 클래스를 상속받음
     public partial class Form1 : Form
     {
-        // ===== 1. 화면 부품(컨트롤) 만들기 =====
-        private TextBox txtTodo = new TextBox();                // 할 일 입력칸
-        private Button btnAdd = new Button();                   // [추가]
-        private CheckedListBox lstTodo = new CheckedListBox();  // 체크박스가 달린 목록
-
-        private Button btnDeleteSelected = new Button();        // [선택 지우기]
-        private Button btnDeleteDone = new Button();            // [완료 지우기]
-        private Button btnClearAll = new Button();              // [전체 지우기]
-        private Button btnUncheckAll = new Button();            // [전체 초기화]
-        private Button btnDeleteAll = new Button();             // [전체 삭제]
-
-        private Label lblCount = new Label();                   // "전체 n개 / 완료 n개" 표시
-
         // 할 일을 저장할 파일 경로 (실행 파일(.exe)이 있는 폴더의 todo.txt)
         private string filePath = Path.Combine(Application.StartupPath, "todo.txt");
 
@@ -45,85 +33,17 @@ namespace ToDoList   // Form1.Designer.cs의 namespace와 똑같아야 함
         // ===== 2. 생성자: 프로그램이 켜질 때 가장 먼저 실행 =====
         public Form1()
         {
-            InitializeComponent();  // Designer 파일에 있는 기본 설정 실행 (지우면 안 됨)
-            SetupControls();        // 우리가 만든 부품들을 화면에 배치
+            InitializeComponent();  // Form1.Designer.cs에서 버튼·목록 등을 만들고 배치 (지우면 안 됨)
             LoadTodos();            // 저장된 할 일 불러오기
             UpdateCount();          // 개수 표시 갱신
         }
 
-        // ===== 3. 화면 배치 =====
-        private void SetupControls()
+        // ===== 3. 창이 처음 화면에 뜰 때 (폼을 더블클릭하면 생기는 메서드) =====
+        private void Form1_Load(object sender, EventArgs e)
         {
-            // --- 창(Form) 설정 ---
-            // 자동 크기 조절 끄기
-            // (켜져 있으면 아래에서 글꼴을 바꿀 때 창 크기만 커져서 아래/오른쪽에 빈 공간이 생김)
-            this.AutoScaleMode = AutoScaleMode.None;
-            this.Text = "TODO LIST";                              // 창 제목
-            this.ClientSize = new Size(580, 440);                 // 창 안쪽 크기 (가로 580, 세로 440)
-            this.Font = new Font("맑은 고딕", 10);                 // 기본 글꼴
-            this.FormBorderStyle = FormBorderStyle.FixedSingle;   // 창 크기 조절 못하게
-            this.MaximizeBox = false;                             // 최대화 버튼 끄기
-            this.StartPosition = FormStartPosition.CenterScreen;  // 화면 가운데에서 시작
-
-            // --- 입력칸 ---
-            txtTodo.Location = new Point(12, 15);   // 왼쪽에서 12, 위에서 15 위치
-            txtTodo.Size = new Size(410, 27);
-            txtTodo.KeyDown += TxtTodo_KeyDown;     // 키를 누르면 TxtTodo_KeyDown 실행
-            this.Controls.Add(txtTodo);             // 창에 붙이기 (이걸 해야 화면에 보임)
-
-            // 힌트 문구는 입력칸이 실제로 만들어진 뒤에만 넣을 수 있어서
-            // 입력칸이 만들어지는 순간(HandleCreated)에 넣도록 예약
-            txtTodo.HandleCreated += (s, e) => SetHint(txtTodo, "할 일을 입력하고 Enter를 누르세요");
-
-            // --- [추가] 버튼 ---
-            btnAdd.Text = "추가";
-            btnAdd.Location = new Point(432, 13);    // 오른쪽 버튼들과 같은 세로줄에 맞춤
-            btnAdd.Size = new Size(136, 30);
-            btnAdd.Click += BtnAdd_Click;           // 클릭하면 BtnAdd_Click 실행
-            this.Controls.Add(btnAdd);
-
-            // --- 할 일 목록 ---
-            lstTodo.Location = new Point(12, 55);
-            lstTodo.Size = new Size(410, 340);
-            lstTodo.CheckOnClick = true;            // 한 번 클릭으로 체크되게
-            lstTodo.ItemCheck += LstTodo_ItemCheck; // 체크 상태가 바뀌면 실행
-            this.Controls.Add(lstTodo);
-
-            // --- 오른쪽 버튼 5개 (위에서 아래로) ---
-            // 버튼 하나 높이 40, 간격 10 → y 위치가 55, 105, 155, 205, 255
-            MakeButton(btnDeleteSelected, "선택 지우기", 55);
-            btnDeleteSelected.Click += BtnDeleteSelected_Click;
-
-            MakeButton(btnDeleteDone, "완료 지우기", 105);
-            btnDeleteDone.Click += BtnDeleteDone_Click;
-
-            MakeButton(btnClearAll, "전체 지우기", 155);
-            btnClearAll.Click += BtnClearAll_Click;
-
-            MakeButton(btnUncheckAll, "전체 초기화", 205);
-            btnUncheckAll.Click += BtnUncheckAll_Click;
-
-            MakeButton(btnDeleteAll, "전체 삭제", 255);
-            btnDeleteAll.Click += BtnDeleteAll_Click;
-            btnDeleteAll.ForeColor = Color.Red;     // 위험한 버튼이라 빨간 글씨
-
-            // --- 개수 표시 라벨 ---
-            lblCount.Location = new Point(12, 405);   // 목록 바로 아래
-            lblCount.Size = new Size(556, 25);
-            this.Controls.Add(lblCount);
-
-            // --- 창이 닫힐 때 저장 ---
-            this.FormClosing += Form1_FormClosing;
-        }
-
-        // 오른쪽 버튼들은 모양이 같아서, 같은 코드를 5번 쓰지 않도록 메서드로 묶음
-        // x는 432로 고정하고, 위에서부터의 위치(y)만 받아서 세로로 쌓음
-        private void MakeButton(Button button, string text, int y)
-        {
-            button.Text = text;
-            button.Location = new Point(432, y);
-            button.Size = new Size(136, 40);   // 너비 136: 글자가 잘리지 않는 크기
-            this.Controls.Add(button);
+            // 힌트 문구는 입력칸이 실제로 만들어진 뒤에만 넣을 수 있음
+            // Load 시점에는 이미 만들어져 있으므로 여기서 넣음
+            SetHint(txtTodo, "할 일을 입력하고 Enter를 누르세요");
         }
 
         // ===== 4. 할 일 추가 =====
