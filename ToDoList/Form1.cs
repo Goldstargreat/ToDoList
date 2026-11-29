@@ -2,6 +2,7 @@
 using System;                  // 기본 기능 (string, int 등)
 using System.Drawing;          // 위치(Point), 크기(Size), 글꼴(Font)
 using System.IO;               // 파일 읽기/쓰기 (File, Path)
+using System.Runtime.InteropServices;   // 윈도우 기본 기능(DllImport) 사용 - 힌트 문구용
 using System.Windows.Forms;    // 윈폼 화면 부품 (Form, Button, TextBox 등)
 
 namespace ToDoList   // Form1.Designer.cs의 namespace와 똑같아야 함
@@ -25,6 +26,21 @@ namespace ToDoList   // Form1.Designer.cs의 namespace와 똑같아야 함
 
         // 할 일을 저장할 파일 경로 (실행 파일(.exe)이 있는 폴더의 todo.txt)
         private string filePath = Path.Combine(Application.StartupPath, "todo.txt");
+
+        // ===== 힌트 문구(입력칸이 비어 있을 때 흐리게 보이는 안내 글자) =====
+        // .NET Framework 4.7.2의 TextBox에는 PlaceholderText 속성이 없어서
+        // 윈도우에 들어 있는 기능(EM_SETCUEBANNER 메시지)을 직접 불러서 사용함
+        private const int EM_SETCUEBANNER = 0x1501;
+
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        private static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, string lParam);
+
+        // 입력칸에 힌트 문구 넣기
+        // wParam을 1로 주면 입력칸을 클릭해서 커서가 있어도 (글자를 쓰기 전까지는) 힌트가 보임
+        private void SetHint(TextBox textBox, string hint)
+        {
+            SendMessage(textBox.Handle, EM_SETCUEBANNER, (IntPtr)1, hint);
+        }
 
         // ===== 2. 생성자: 프로그램이 켜질 때 가장 먼저 실행 =====
         public Form1()
@@ -54,6 +70,10 @@ namespace ToDoList   // Form1.Designer.cs의 namespace와 똑같아야 함
             txtTodo.Size = new Size(410, 27);
             txtTodo.KeyDown += TxtTodo_KeyDown;     // 키를 누르면 TxtTodo_KeyDown 실행
             this.Controls.Add(txtTodo);             // 창에 붙이기 (이걸 해야 화면에 보임)
+
+            // 힌트 문구는 입력칸이 실제로 만들어진 뒤에만 넣을 수 있어서
+            // 입력칸이 만들어지는 순간(HandleCreated)에 넣도록 예약
+            txtTodo.HandleCreated += (s, e) => SetHint(txtTodo, "할 일을 입력하고 Enter를 누르세요");
 
             // --- [추가] 버튼 ---
             btnAdd.Text = "추가";
